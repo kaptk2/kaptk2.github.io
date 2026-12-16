@@ -34,8 +34,8 @@ import { SITE_TITLE } from '../consts';
 		top: 0.75rem;
 		z-index: 20;
 		transform: translateY(-160%);
-		background: var(--ink);
-		color: var(--paper);
+		background: var(--text);
+		color: var(--background);
 		padding: 0.55rem 0.8rem;
 		text-decoration: none;
 		font-weight: 600;
@@ -50,8 +50,8 @@ import { SITE_TITLE } from '../consts';
 		top: 0;
 		z-index: 10;
 		margin: 0;
-		background: rgba(247, 243, 236, 0.92);
-		border-bottom: 1px solid var(--line);
+		background: color-mix(in srgb, var(--background) 92%, transparent);
+		border-bottom: 1px solid var(--border);
 		backdrop-filter: blur(12px);
 	}
 
@@ -70,13 +70,13 @@ import { SITE_TITLE } from '../consts';
 		font-weight: 500;
 		font-size: 1.15rem;
 		letter-spacing: -0.02em;
-		color: var(--ink);
+		color: var(--text);
 		text-decoration: none;
 		padding: 0.35rem 0;
 	}
 
 	.wordmark:hover {
-		color: var(--ember);
+		color: var(--accent);
 	}
 
 	.nav-links {
@@ -88,18 +88,18 @@ import { SITE_TITLE } from '../consts';
 
 	.nav-links :global(a) {
 		padding: 0.4rem 0.55rem;
-		color: var(--ink-soft);
+		color: var(--muted-text);
 		text-decoration: none;
 		font-size: 0.95rem;
 		font-weight: 500;
 	}
 
 	.nav-links :global(a.active) {
-		color: var(--ink);
+		color: var(--text);
 	}
 
 	.nav-links :global(a:hover) {
-		color: var(--ember);
+		color: var(--accent);
 	}
 
 	.social {
@@ -107,7 +107,11 @@ import { SITE_TITLE } from '../consts';
 		align-items: center;
 		justify-content: center;
 		margin-left: 0.15rem;
-		color: var(--ink);
+		color: var(--text);
+	}
+
+	.social:hover {
+		color: var(--accent);
 	}
 
 	.social svg {

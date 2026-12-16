@@ -1,4 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="7" fill="#1c1612"/>
-  <path fill="#f7f3ec" d="M16 7.2 8.1 24.8h3.15l1.55-3.7h6.4l1.55 3.7H24L16 7.2zm0 6.15 2.15 5.15h-4.3L16 13.35z"/>
+  <style>
+    rect { fill: #142016; }
+    path { fill: #f2f4f1; }
+    @media (prefers-color-scheme: dark) {
+      rect { fill: #e7eeea; }
+      path { fill: #101916; }
+    }
+  </style>
+  <rect width="32" height="32" rx="7"/>
+  <path d="M16 7.2 8.1 24.8h3.15l1.55-3.7h6.4l1.55 3.7H24L16 7.2zm0 6.15 2.15 5.15h-4.3L16 13.35z"/>
 </svg>
