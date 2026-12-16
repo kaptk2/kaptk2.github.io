@@ -9,7 +9,7 @@ const description = "Send me a note and I'll get back to you.";
 	<main class="contact" id="content">
 		<h1>Get in touch</h1>
 		<p class="lede">Send me a note and I'll get back to you.</p>
-		<form id="contact-form" method="post" autocomplete="on">
+		<form id="contact-form" method="post">
 			<div class="field">
 				<label for="name">Name</label>
 				<input
@@ -39,65 +39,176 @@ const description = "Send me a note and I'll get back to you.";
 				<label for="message">Message</label>
 				<textarea id="message" name="message" rows="6" required maxlength="5000"></textarea>
 			</div>
-			<div class="honeypot" aria-hidden="true">
-				<label for="website">Website</label>
+			<div class="honeypot" hidden aria-hidden="true">
 				<input
-					id="website"
 					name="website"
 					type="text"
 					tabindex="-1"
 					autocomplete="off"
+					readonly
 					aria-hidden="true"
+					data-1p-ignore
+					data-lpignore="true"
+					data-bwignore
+					data-form-type="other"
 					value=""
 				/>
 			</div>
 			<input type="hidden" name="contact_token" value="" />
 			<div class="turnstile">
-				<div class="cf-turnstile" data-sitekey="0x4AAAAAAGzBBe9oBUw-XJsA" data-action="contact"></div>
+				<div
+					id="turnstile-widget"
+					class="cf-turnstile"
+					data-sitekey="0x4AAAAAAGzBBe9oBUw-XJsA"
+					data-action="contact"
+				></div>
 			</div>
 			<p id="contact-status" class="status" role="status" aria-live="polite" aria-atomic="true"></p>
 			<button type="submit">Send</button>
 		</form>
 	</main>
-	<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+	<script
+		is:inline
+		id="turnstile-script"
+		src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
+		async
+		defer
+	></script>
 	<script>
 	const ENDPOINT = 'https://andrew-contact.andrew-8a4.workers.dev';
 	const GENERIC_ERROR = 'Something went wrong, please try again.';
 	const THANKS = "Thanks, I'll get back to you soon.";
 
+	interface TurnstileApi {
+		render: (
+			container: HTMLElement,
+			options: {
+				sitekey: string;
+				action?: string;
+				callback?: (token: string) => void;
+				'expired-callback'?: () => void;
+				'error-callback'?: () => void;
+			},
+		) => string | undefined;
+		reset: (widgetId?: string) => void;
+	}
+
 	const form = document.querySelector<HTMLFormElement>('#contact-form');
 	const status = document.querySelector<HTMLParagraphElement>('#contact-status');
 	const tokenInput = form?.querySelector<HTMLInputElement>('input[name="contact_token"]');
 	const button = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
+	const turnstileContainer = form?.querySelector<HTMLElement>('#turnstile-widget');
+	const turnstileScript = document.querySelector<HTMLScriptElement>('#turnstile-script');
 
 	function isRecord(data: unknown): data is Record<string, unknown> {
 		return typeof data === 'object' && data !== null;
 	}
 
-	function resetTurnstile(): void {
-		const api = (window as Window & { turnstile?: { reset: () => void } }).turnstile;
+	function getTurnstileApi(): TurnstileApi | undefined {
+		return (window as Window & { turnstile?: TurnstileApi }).turnstile;
+	}
+
+	let submitting = false;
+	let tokenRefreshPromise: Promise<void> | null = null;
+	let turnstileWidgetId: string | undefined;
+	let turnstileReady = false;
+	let turnstileError = false;
+
+	function isSubmitBlocked(): boolean {
+		return submitting || (turnstileWidgetId !== undefined && !turnstileReady && !turnstileError);
+	}
+
+	function updateSubmitState(): void {
+		if (!button) {
+			return;
+		}
+		button.disabled = isSubmitBlocked();
+	}
+
+	function renderTurnstile(): void {
+		const api = getTurnstileApi();
+		if (!api || !turnstileContainer || turnstileWidgetId !== undefined) {
+			return;
+		}
+		const sitekey = turnstileContainer.dataset.sitekey;
+		if (!sitekey) {
+			return;
+		}
+		turnstileReady = false;
+		turnstileError = false;
 		try {
-			api?.reset();
+			const id = api.render(turnstileContainer, {
+				sitekey,
+				action: turnstileContainer.dataset.action,
+				callback: () => {
+					turnstileReady = true;
+					turnstileError = false;
+					updateSubmitState();
+				},
+				'expired-callback': () => {
+					turnstileReady = false;
+					updateSubmitState();
+				},
+				'error-callback': () => {
+					turnstileReady = false;
+					turnstileError = true;
+					updateSubmitState();
+				},
+			});
+			if (typeof id === 'string') {
+				turnstileWidgetId = id;
+			}
+			updateSubmitState();
 		} catch {
-			// The widget may not be on the page yet.
+			turnstileWidgetId = undefined;
+			turnstileError = true;
+			updateSubmitState();
 		}
 	}
 
-	async function refreshToken(input: HTMLInputElement): Promise<void> {
-		try {
-			const response = await fetch(`${ENDPOINT}/contact-token`, {
-				method: 'GET',
-				headers: { Accept: 'application/json' },
-				credentials: 'omit',
-				cache: 'no-store',
-			});
-			const data: unknown = await response.json();
-			if (isRecord(data) && data.ok === true && typeof data.token === 'string' && data.token.length > 0) {
-				input.value = data.token;
-			}
-		} catch {
-			// Local origins are rejected by CORS. Submit surfaces that failure.
+	function resetTurnstile(): void {
+		const api = getTurnstileApi();
+		if (!api || turnstileWidgetId === undefined) {
+			return;
 		}
+		turnstileReady = false;
+		turnstileError = false;
+		try {
+			api.reset(turnstileWidgetId);
+		} catch {
+			turnstileError = true;
+		}
+		updateSubmitState();
+	}
+
+	function refreshToken(input: HTMLInputElement): Promise<void> {
+		input.value = '';
+		let promise: Promise<void>;
+		promise = (async () => {
+			try {
+				const response = await fetch(`${ENDPOINT}/contact-token`, {
+					method: 'GET',
+					headers: { Accept: 'application/json' },
+					credentials: 'omit',
+					cache: 'no-store',
+				});
+				if (!response.ok) {
+					return;
+				}
+				const data: unknown = await response.json();
+				if (isRecord(data) && data.ok === true && typeof data.token === 'string' && data.token.length > 0) {
+					input.value = data.token;
+				}
+			} catch {
+				// Local origins are rejected by CORS. Submit surfaces that failure.
+			} finally {
+				if (tokenRefreshPromise === promise) {
+					tokenRefreshPromise = null;
+				}
+			}
+		})();
+		tokenRefreshPromise = promise;
+		return promise;
 	}
 
 	function showStatus(el: HTMLParagraphElement, message: string, kind: 'error' | 'sending' | 'thanks'): void {
@@ -108,12 +219,30 @@ const description = "Send me a note and I'll get back to you.";
 	if (form && status && tokenInput && button) {
 		const sendLabel = button.textContent?.trim() || 'Send';
 
+		if (getTurnstileApi()) {
+			renderTurnstile();
+		} else {
+			turnstileScript?.addEventListener('load', renderTurnstile, { once: true });
+		}
+
 		form.addEventListener('submit', async (event) => {
 			event.preventDefault();
-			button.disabled = true;
+			if (isSubmitBlocked()) {
+				return;
+			}
+
+			submitting = true;
+			updateSubmitState();
 			button.textContent = 'Sending…';
 			form.setAttribute('aria-busy', 'true');
 			showStatus(status, 'Sending…', 'sending');
+
+			if (tokenRefreshPromise) {
+				await tokenRefreshPromise;
+			}
+			if (!tokenInput.value) {
+				await refreshToken(tokenInput);
+			}
 
 			try {
 				const response = await fetch(`${ENDPOINT}/contact`, {
@@ -148,11 +277,12 @@ const description = "Send me a note and I'll get back to you.";
 				showStatus(status, GENERIC_ERROR, 'error');
 			}
 
-			button.disabled = false;
+			resetTurnstile();
+			await refreshToken(tokenInput);
+			submitting = false;
 			button.textContent = sendLabel;
 			form.removeAttribute('aria-busy');
-			resetTurnstile();
-			void refreshToken(tokenInput);
+			updateSubmitState();
 		});
 
 		void refreshToken(tokenInput);
@@ -220,12 +350,7 @@ const description = "Send me a note and I'll get back to you.";
 	}
 
 	.honeypot {
-		position: absolute;
-		left: -10000px;
-		top: 0;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
+		display: none;
 	}
 
 	.turnstile {
