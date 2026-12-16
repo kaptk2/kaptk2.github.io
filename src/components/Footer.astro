@@ -3,14 +3,47 @@ const today = new Date();
 ---
 
 <footer>
-	&copy; {today.getFullYear()} Andrew Niemantsverdriet. All rights reserved.
+	<div class="footer-inner">
+		<p>© {today.getFullYear()} Andrew Niemantsverdriet. All rights reserved.</p>
+		<p class="tagline">Andrew Thoughts · <span>thoughts straight outta my brain</span></p>
+	</div>
 </footer>
 
 <style>
 	footer {
-		padding: 2em 1em 6em 1em;
-		background: linear-gradient(var(--gray-gradient)) no-repeat;
-		color: rgb(var(--gray));
-		text-align: center;
+		border-top: 1px solid var(--line);
+		color: var(--ink-soft);
+		padding: 1.5rem 0 2.25rem;
+		font-size: 0.92rem;
+	}
+
+	.footer-inner {
+		width: var(--shell);
+		max-width: calc(100% - 3rem);
+		margin: 0 auto;
+		display: flex;
+		justify-content: space-between;
+		gap: 0.5rem 1.5rem;
+		flex-wrap: wrap;
+	}
+
+	p {
+		margin: 0;
+		text-wrap: pretty;
+	}
+
+	.tagline {
+		font-family: Literata, Georgia, serif;
+		font-style: italic;
+	}
+
+	.tagline span {
+		white-space: nowrap;
+	}
+
+	@media (max-width: 720px) {
+		.footer-inner {
+			flex-direction: column;
+		}
 	}
 </style>
