@@ -58,17 +58,38 @@ const description = "Send me a note and I'll get back to you.";
 					data-sitekey="0x4AAAAAAGzBBe9oBUw-XJsA"
 					data-action="contact"
 					data-theme="auto"
+					data-appearance="interaction-only"
+					data-callback="onContactTurnstile"
+					data-error-callback="onContactTurnstileError"
+					data-before-interactive-callback="onContactTurnstileBefore"
 				></div>
 			</div>
 			<p id="contact-status" class="status" role="status" aria-live="polite" aria-atomic="true"></p>
 			<button type="submit">Send</button>
 		</form>
 	</main>
+	<script is:inline>
+		window.__contactTurnstile = { token: '', failed: false, interactive: false };
+		window.onContactTurnstile = function (token) {
+			window.__contactTurnstile.token = typeof token === 'string' ? token : '';
+			window.__contactTurnstile.failed = false;
+		};
+		window.onContactTurnstileError = function () {
+			window.__contactTurnstile.failed = true;
+		};
+		window.onContactTurnstileBefore = function () {
+			window.__contactTurnstile.interactive = true;
+		};
+	</script>
 	<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 	<script>
 	const ENDPOINT = 'https://andrew-contact.andrew-8a4.workers.dev';
 	const GENERIC_ERROR = 'Something went wrong, please try again.';
 	const THANKS = "Thanks, I'll get back to you soon.";
+	const ONE_MOMENT = 'One moment.';
+	const TURNSTILE_WAIT_MS = 60000;
+
+	type TurnstileState = { token: string; failed: boolean; interactive: boolean };
 
 	const form = document.querySelector<HTMLFormElement>('#contact-form');
 	const status = document.querySelector<HTMLParagraphElement>('#contact-status');
@@ -80,6 +101,11 @@ const description = "Send me a note and I'll get back to you.";
 	}
 
 	function resetTurnstile(): void {
+		const state = (window as Window & { __contactTurnstile?: TurnstileState }).__contactTurnstile;
+		if (state) {
+			state.token = '';
+			state.failed = false;
+		}
 		const api = (window as Window & { turnstile?: { reset: () => void } }).turnstile;
 		try {
 			api?.reset();
@@ -105,19 +131,73 @@ const description = "Send me a note and I'll get back to you.";
 		}
 	}
 
-	function showStatus(el: HTMLParagraphElement, message: string, kind: 'error' | 'sending' | 'thanks'): void {
+	function showStatus(
+		el: HTMLParagraphElement,
+		message: string,
+		kind: 'error' | 'sending' | 'thanks' | 'waiting',
+	): void {
 		el.className = `status is-${kind}`;
 		el.textContent = message;
+	}
+
+	function turnstileTokenValue(current: HTMLFormElement): string {
+		return current.querySelector<HTMLInputElement>('input[name="cf-turnstile-response"]')?.value ?? '';
+	}
+
+	function waitForTurnstileToken(current: HTMLFormElement): Promise<boolean> {
+		if (turnstileTokenValue(current).length > 0) return Promise.resolve(true);
+		return new Promise((resolve) => {
+			const started = Date.now();
+			const timer = window.setInterval(() => {
+				if (turnstileTokenValue(current).length > 0) {
+					window.clearInterval(timer);
+					resolve(true);
+					return;
+				}
+				if (Date.now() - started >= TURNSTILE_WAIT_MS) {
+					window.clearInterval(timer);
+					resolve(false);
+				}
+			}, 100);
+		});
+	}
+
+	function watchTurnstileBox(current: HTMLFormElement): void {
+		const wrap = current.querySelector<HTMLElement>('.turnstile');
+		const widget = wrap?.querySelector<HTMLElement>('.cf-turnstile');
+		if (!wrap || !widget) return;
+		const update = () => {
+			wrap.classList.toggle('is-open', widget.offsetHeight > 8);
+		};
+		const observer = new ResizeObserver(update);
+		observer.observe(widget);
+		update();
 	}
 
 	if (form && status && tokenInput && button) {
 		const sendLabel = button.textContent?.trim() || 'Send';
 
+		watchTurnstileBox(form);
+
 		form.addEventListener('submit', async (event) => {
 			event.preventDefault();
 			button.disabled = true;
-			button.textContent = 'Sending…';
 			form.setAttribute('aria-busy', 'true');
+
+			if (turnstileTokenValue(form).length === 0) {
+				showStatus(status, ONE_MOMENT, 'waiting');
+				const ready = await waitForTurnstileToken(form);
+				if (!ready) {
+					showStatus(status, GENERIC_ERROR, 'error');
+					button.disabled = false;
+					form.removeAttribute('aria-busy');
+					resetTurnstile();
+					void refreshToken(tokenInput);
+					return;
+				}
+			}
+
+			button.textContent = 'Sending…';
 			showStatus(status, 'Sending…', 'sending');
 
 			try {
@@ -234,15 +314,19 @@ const description = "Send me a note and I'll get back to you.";
 	}
 
 	.turnstile {
-		margin: 0.35rem 0 1.15rem;
-		width: 300px;
+		margin: 0;
+		width: fit-content;
 		max-width: 100%;
-		min-height: 65px;
 		padding: 0;
 		border: 0;
 		background: transparent;
 		line-height: 0;
+	}
+
+	.turnstile.is-open {
+		margin: 0.35rem 0 1.15rem;
 		overflow-x: auto;
+		overflow-y: hidden;
 	}
 
 	.turnstile :global(iframe) {
@@ -258,13 +342,15 @@ const description = "Send me a note and I'll get back to you.";
 	}
 
 	.status.is-sending,
+	.status.is-waiting,
 	.status.is-error {
 		margin: 0 0 1rem;
 		font-size: 0.98rem;
 		line-height: 1.45;
 	}
 
-	.status.is-sending {
+	.status.is-sending,
+	.status.is-waiting {
 		color: var(--muted-text);
 	}
 
