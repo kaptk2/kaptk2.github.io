@@ -101,6 +101,11 @@ const description = "Send me a note and I'll get back to you.";
 	}
 
 	function resetTurnstile(): void {
+		const state = (window as Window & { __contactTurnstile?: TurnstileState }).__contactTurnstile;
+		if (state) {
+			state.token = '';
+			state.failed = false;
+		}
 		const api = (window as Window & { turnstile?: { reset: () => void } }).turnstile;
 		try {
 			api?.reset();
@@ -135,19 +140,8 @@ const description = "Send me a note and I'll get back to you.";
 		el.textContent = message;
 	}
 
-	function turnstileState(): TurnstileState {
-		const state = (window as Window & { __contactTurnstile?: TurnstileState }).__contactTurnstile;
-		return state ?? { token: '', failed: false, interactive: false };
-	}
-
 	function turnstileTokenValue(current: HTMLFormElement): string {
-		const input = current.querySelector<HTMLInputElement>('input[name="cf-turnstile-response"]');
-		const fromCallback = turnstileState().token;
-		if (input && input.value.length === 0 && fromCallback.length > 0) {
-			input.value = fromCallback;
-		}
-		if (input && input.value.length > 0) return input.value;
-		return fromCallback;
+		return current.querySelector<HTMLInputElement>('input[name="cf-turnstile-response"]')?.value ?? '';
 	}
 
 	function waitForTurnstileToken(current: HTMLFormElement): Promise<boolean> {
@@ -160,8 +154,7 @@ const description = "Send me a note and I'll get back to you.";
 					resolve(true);
 					return;
 				}
-				const state = turnstileState();
-				if (state.failed || Date.now() - started >= TURNSTILE_WAIT_MS) {
+				if (Date.now() - started >= TURNSTILE_WAIT_MS) {
 					window.clearInterval(timer);
 					resolve(false);
 				}
