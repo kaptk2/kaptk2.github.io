@@ -3,61 +3,125 @@ import HeaderLink from './HeaderLink.astro';
 import { SITE_TITLE } from '../consts';
 ---
 
+<a class="skip-link" href="#content">Skip to content</a>
 <header>
 	<nav>
-		<h2><a href="/">{SITE_TITLE}</a></h2>
-		<div class="internal-links">
+		<a class="wordmark" href="/">{SITE_TITLE}</a>
+		<div class="nav-links">
 			<HeaderLink href="/">Home</HeaderLink>
-			<HeaderLink href="/blog">Blog</HeaderLink>
 			<HeaderLink href="/about">About</HeaderLink>
-		</div>
-		<div class="social-links">
-			<a href="https://x.com/kaptk2" target="_blank">
+			<a class="social" href="https://x.com/kaptk2" target="_blank" rel="noreferrer">
 				<span class="sr-only">Follow Andrew on X</span>
-				<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><path d="M18.42,14.009L27.891,3h-2.244l-8.224,9.559L10.855,3H3.28l9.932,14.455L3.28,29h2.244l8.684-10.095,6.936,10.095h7.576l-10.301-14.991h0Zm-3.074,3.573l-1.006-1.439L6.333,4.69h3.447l6.462,9.243,1.006,1.439,8.4,12.015h-3.447l-6.854-9.804h0Z"></path></svg>
+				<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+					<path d="M18.42,14.009L27.891,3h-2.244l-8.224,9.559L10.855,3H3.28l9.932,14.455L3.28,29h2.244l8.684-10.095,6.936,10.095h7.576l-10.301-14.991h0Zm-3.074,3.573l-1.006-1.439L6.333,4.69h3.447l6.462,9.243,1.006,1.439,8.4,12.015h-3.447l-6.854-9.804h0Z"></path>
+				</svg>
 			</a>
 		</div>
 	</nav>
 </header>
 
 <style>
-	header {
-		margin: 0;
-		padding: 0 1em;
-		background: white;
-		box-shadow: 0 2px 8px rgba(var(--black), 5%);
-	}
-	h2 {
-		margin: 0;
-		font-size: 1em;
+	.skip-link {
+		position: fixed;
+		left: 1rem;
+		top: 0.75rem;
+		z-index: 20;
+		transform: translateY(-160%);
+		background: var(--ink);
+		color: var(--paper);
+		padding: 0.55rem 0.8rem;
+		text-decoration: none;
+		font-weight: 600;
 	}
 
-	h2 a,
-	h2 a.active {
-		text-decoration: none;
+	.skip-link:focus {
+		transform: none;
 	}
+
+	header {
+		position: sticky;
+		top: 0;
+		z-index: 10;
+		margin: 0;
+		background: rgba(247, 243, 236, 0.92);
+		border-bottom: 1px solid var(--line);
+		backdrop-filter: blur(12px);
+	}
+
 	nav {
+		width: var(--shell);
+		margin: 0 auto;
+		min-height: 4.25rem;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
+		gap: 0.75rem 1.5rem;
 	}
-	nav a {
-		padding: 1em 0.5em;
-		color: var(--black);
-		border-bottom: 4px solid transparent;
+
+	.wordmark {
+		font-family: Literata, Georgia, serif;
+		font-weight: 500;
+		font-size: 1.15rem;
+		letter-spacing: -0.02em;
+		color: var(--ink);
 		text-decoration: none;
+		padding: 0.35rem 0;
 	}
-	nav a.active {
-		text-decoration: none;
-		border-bottom-color: var(--accent);
+
+	.wordmark:hover {
+		color: var(--ember);
 	}
-	.social-links,
-	.social-links a {
+
+	.nav-links {
 		display: flex;
+		align-items: center;
+		gap: 0.15rem;
+		flex-shrink: 0;
 	}
-	@media (max-width: 720px) {
-		.social-links {
-			display: none;
+
+	.nav-links :global(a) {
+		padding: 0.4rem 0.55rem;
+		color: var(--ink-soft);
+		text-decoration: none;
+		font-size: 0.95rem;
+		font-weight: 500;
+	}
+
+	.nav-links :global(a.active) {
+		color: var(--ink);
+	}
+
+	.nav-links :global(a:hover) {
+		color: var(--ember);
+	}
+
+	.social {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		margin-left: 0.15rem;
+		color: var(--ink);
+	}
+
+	.social svg {
+		display: block;
+	}
+
+	@media (max-width: 640px) {
+		nav {
+			min-height: 0;
+			padding: 0.85rem 0 0.65rem;
+			align-items: flex-start;
+			flex-direction: column;
+			gap: 0.15rem;
+		}
+
+		.wordmark {
+			font-size: 1.05rem;
+		}
+
+		.nav-links {
+			margin-left: -0.55rem;
 		}
 	}
 </style>
