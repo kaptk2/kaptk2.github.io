@@ -8,22 +8,37 @@
 @import '@fontsource/outfit/latin-500.css';
 @import '@fontsource/outfit/latin-600.css';
 
+/*
+ * Beartooth water: granite mist and spruce by day, night spruce and snow
+ * after dark, with the lake's blue for accent and focus.
+ */
 :root {
-	--paper: #f7f3ec;
-	--ink: #1c1612;
-	--ink-soft: #5e564e;
-	--pine: #1c1612;
-	--ember: #9a3f1e;
-	--line: rgba(28, 22, 18, 0.12);
-	--accent: #9a3f1e;
-	--accent-dark: #7c3016;
-	--black: 28, 22, 18;
-	--gray: 94, 86, 78;
-	--gray-light: 232, 224, 212;
-	--gray-dark: 28, 22, 18;
-	--gray-gradient: var(--paper), var(--paper);
-	--box-shadow: 0 12px 32px rgba(20, 33, 30, 0.1);
+	color-scheme: light;
+	--background: #f2f4f1;
+	--surface: #fbfcfa;
+	--text: #142016;
+	--muted-text: #546259;
+	--accent: #1f6084;
+	--accent-hover: #184c65;
+	--border: #738781;
+	--focus-ring: #184c65;
+	--box-shadow: 0 12px 32px color-mix(in srgb, var(--text) 12%, transparent);
 	--shell: min(40rem, calc(100% - 2.5rem));
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		color-scheme: dark;
+		--background: #101916;
+		--surface: #1b2622;
+		--text: #e7eeea;
+		--muted-text: #8ea49b;
+		--accent: #4a98b5;
+		--accent-hover: #6eadc4;
+		--border: #6d8480;
+		--focus-ring: #6eadc4;
+		--box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+	}
 }
 
 *,
@@ -34,7 +49,7 @@
 
 html {
 	scroll-padding-top: 5.25rem;
-	background-color: var(--paper);
+	background-color: var(--background);
 }
 
 body {
@@ -43,9 +58,9 @@ body {
 	padding: 0;
 	min-height: 100vh;
 	text-align: left;
-	background-color: var(--paper);
+	background-color: var(--background);
 	background-image: none;
-	color: var(--ink);
+	color: var(--text);
 	font-size: 1.0625rem;
 	line-height: 1.6;
 	word-wrap: break-word;
@@ -67,7 +82,7 @@ h4,
 h5,
 h6 {
 	margin: 0 0 0.5rem 0;
-	color: var(--ink);
+	color: var(--text);
 	line-height: 1.15;
 	font-family: Literata, Georgia, 'Times New Roman', serif;
 	font-weight: 500;
@@ -96,12 +111,12 @@ b {
 }
 
 a {
-	color: var(--ember);
+	color: var(--accent);
 	text-underline-offset: 0.18em;
 }
 
 a:hover {
-	color: var(--pine);
+	color: var(--accent-hover);
 }
 
 p {
@@ -129,7 +144,7 @@ img {
 
 code {
 	padding: 0.1em 0.35em;
-	background-color: rgba(22, 48, 43, 0.08);
+	background-color: color-mix(in srgb, var(--accent) 12%, var(--surface));
 	border-radius: 4px;
 	font-size: 0.9em;
 }
@@ -137,8 +152,9 @@ code {
 pre {
 	padding: 1.25em 1.4em;
 	border-radius: 10px;
-	background: var(--pine);
-	color: var(--paper);
+	border: 1px solid var(--border);
+	background: var(--surface);
+	color: var(--text);
 	overflow-x: auto;
 }
 
@@ -148,28 +164,30 @@ pre > code {
 }
 
 blockquote {
-	border-left: 3px solid var(--ember);
+	border-left: 3px solid var(--accent);
 	padding: 0 0 0 1.1rem;
 	margin: 0 0 1.4em;
 	font-family: Literata, Georgia, serif;
 	font-size: 1.2rem;
 	line-height: 1.45;
-	color: var(--pine);
+	color: var(--text);
 }
 
 hr {
 	border: none;
-	border-top: 1px solid var(--line);
+	border-top: 1px solid var(--border);
 }
 
 ::selection {
-	background: var(--pine);
-	color: var(--paper);
+	background: var(--accent);
+	color: var(--background);
 }
 
 a:focus-visible,
-button:focus-visible {
-	outline: 2px solid var(--ember);
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+	outline: 2px solid var(--focus-ring);
 	outline-offset: 3px;
 	border-radius: 2px;
 }

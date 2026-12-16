@@ -53,7 +53,12 @@ const description = "Send me a note and I'll get back to you.";
 			</div>
 			<input type="hidden" name="contact_token" value="" />
 			<div class="turnstile">
-				<div class="cf-turnstile" data-sitekey="0x4AAAAAAGzBBe9oBUw-XJsA" data-action="contact"></div>
+				<div
+					class="cf-turnstile"
+					data-sitekey="0x4AAAAAAGzBBe9oBUw-XJsA"
+					data-action="contact"
+					data-theme="auto"
+				></div>
 			</div>
 			<p id="contact-status" class="status" role="status" aria-live="polite" aria-atomic="true"></p>
 			<button type="submit">Send</button>
@@ -176,7 +181,7 @@ const description = "Send me a note and I'll get back to you.";
 		font-family: Literata, Georgia, serif;
 		font-size: 1.25rem;
 		line-height: 1.55;
-		color: var(--ink);
+		color: var(--text);
 	}
 
 	.field {
@@ -188,7 +193,7 @@ const description = "Send me a note and I'll get back to you.";
 		margin: 0 0 0.3rem;
 		font-size: 0.95rem;
 		font-weight: 500;
-		color: var(--ink);
+		color: var(--text);
 	}
 
 	.field input,
@@ -200,9 +205,9 @@ const description = "Send me a note and I'll get back to you.";
 		font-family: Outfit, sans-serif;
 		font-size: 1rem;
 		line-height: 1.5;
-		color: var(--ink);
-		background: rgba(255, 252, 247, 0.72);
-		border: 1px solid rgba(28, 22, 18, 0.18);
+		color: var(--text);
+		background: var(--surface);
+		border: 1px solid var(--border);
 		border-radius: 2px;
 		appearance: none;
 	}
@@ -214,9 +219,9 @@ const description = "Send me a note and I'll get back to you.";
 
 	.field input:focus-visible,
 	.field textarea:focus-visible {
-		outline: 2px solid var(--ember);
+		outline: 2px solid var(--focus-ring);
 		outline-offset: 2px;
-		border-color: var(--ember);
+		border-color: var(--focus-ring);
 	}
 
 	.honeypot {
@@ -230,9 +235,12 @@ const description = "Send me a note and I'll get back to you.";
 
 	.turnstile {
 		margin: 0.35rem 0 1.15rem;
+		width: fit-content;
 		max-width: 100%;
 		min-height: 65px;
 		overflow-x: auto;
+		background: var(--surface);
+		border-radius: 2px;
 	}
 
 	.status {
@@ -251,11 +259,11 @@ const description = "Send me a note and I'll get back to you.";
 	}
 
 	.status.is-sending {
-		color: var(--ink-soft);
+		color: var(--muted-text);
 	}
 
 	.status.is-error {
-		color: var(--accent-dark);
+		color: var(--accent);
 	}
 
 	.status.is-thanks {
@@ -264,11 +272,11 @@ const description = "Send me a note and I'll get back to you.";
 		font-family: Literata, Georgia, serif;
 		font-size: clamp(1.35rem, 2.5vw, 1.6rem);
 		line-height: 1.45;
-		color: var(--ink);
+		color: var(--text);
 	}
 
 	.status.is-thanks:focus-visible {
-		outline: 2px solid var(--ember);
+		outline: 2px solid var(--focus-ring);
 		outline-offset: 4px;
 	}
 
@@ -279,16 +287,16 @@ const description = "Send me a note and I'll get back to you.";
 		font-size: 1rem;
 		font-weight: 500;
 		line-height: 1.2;
-		color: var(--paper);
-		background: var(--ink);
-		border: 1px solid var(--ink);
+		color: var(--background);
+		background: var(--accent);
+		border: 1px solid var(--accent);
 		border-radius: 2px;
 		cursor: pointer;
 	}
 
 	button[type='submit']:hover {
-		background: var(--ember);
-		border-color: var(--ember);
+		background: var(--accent-hover);
+		border-color: var(--accent-hover);
 	}
 
 	button[type='submit']:disabled {
