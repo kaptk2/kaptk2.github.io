@@ -235,12 +235,18 @@ const description = "Send me a note and I'll get back to you.";
 
 	.turnstile {
 		margin: 0.35rem 0 1.15rem;
-		width: fit-content;
+		width: 300px;
 		max-width: 100%;
 		min-height: 65px;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		line-height: 0;
 		overflow-x: auto;
-		background: var(--surface);
-		border-radius: 2px;
+	}
+
+	.turnstile :global(iframe) {
+		display: block;
 	}
 
 	.status {
