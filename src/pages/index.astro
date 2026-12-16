@@ -1,188 +1,62 @@
 ---
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import { SITE_TITLE } from '../consts';
-
-const description =
-	'Andrew Niemantsverdriet lives in Montana. He is co-founder of Flow Forms, taught at Rocky Mountain College before founding Flow Forms, and is the education coordinator for Red Lodge Mountain Ski Patrol.';
+import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
+import beartooth from '../assets/beartooth.jpg';
 ---
 
-<Base title={SITE_TITLE} description={description}>
+<Base title={SITE_TITLE} description={SITE_DESCRIPTION}>
 	<main class="home" id="content">
-		<p class="kicker"><span class="dash" aria-hidden="true"></span>Lives in Montana</p>
-		<h1>
-			<span class="first">Andrew</span>
-			<span class="last">Niemantsverdriet</span>
-		</h1>
-		<p class="lede">
-			Andrew is co-founder of <a href="https://flowforms.io">Flow Forms</a>. He taught at Rocky
-			Mountain College before founding Flow Forms. He does ski patrol education at Red Lodge
-			Mountain, and he is the education coordinator for Red Lodge Mountain Ski Patrol.
+		<h1>Hi, I'm <em>Andrew</em>.</h1>
+		<p class="intro">
+			I co-founded <a href="https://flowforms.io">Flow Forms</a>. Before that I taught at Rocky
+			Mountain College. I live in Montana.
 		</p>
-		<ol class="ledger">
-			<li>
-				<div>
-					<h2>Flow Forms</h2>
-					<p>Co-founder</p>
-				</div>
-				<a class="ledger-link" href="https://flowforms.io">
-					flowforms.io <span aria-hidden="true">→</span>
-				</a>
-			</li>
-			<li>
-				<div>
-					<h2>Rocky Mountain College</h2>
-					<p>Taught there before founding Flow Forms</p>
-				</div>
-			</li>
-			<li>
-				<div>
-					<h2>Red Lodge Mountain Ski Patrol</h2>
-					<p>Education coordinator. Ski patrol education at Red Lodge Mountain.</p>
-				</div>
-			</li>
-		</ol>
+		<figure>
+			<Image
+				src={beartooth}
+				alt="A lake, evergreen forest, and jagged peaks in the Beartooth Mountains."
+				widths={[480, 768, 1280]}
+				sizes="(min-width: 720px) 40rem, calc(100vw - 2.5rem)"
+				quality={72}
+				loading="eager"
+				fetchpriority="high"
+			/>
+		</figure>
 	</main>
 </Base>
 
 <style>
-	.kicker {
-		display: flex;
-		align-items: center;
-		margin: 0 0 1.35rem;
-		font-family: Outfit, sans-serif;
-		font-size: 0.75rem;
-		font-weight: 600;
-		letter-spacing: 0.16em;
-		text-transform: uppercase;
-		color: var(--ember);
-	}
-
-	.dash {
-		width: 1.75rem;
-		height: 1px;
-		margin-right: 0.75rem;
-		background: var(--ember);
-	}
-
 	h1 {
-		display: flex;
-		flex-direction: column;
-		align-items: flex-start;
-		gap: 0.2rem;
 		margin: 0;
+		font-size: clamp(2.75rem, 9vw, 4.6rem);
 		font-weight: 500;
-		line-height: 0.92;
+		line-height: 0.96;
+		letter-spacing: -0.035em;
 	}
 
-	.first {
+	h1 em {
 		font-style: italic;
 		font-weight: 500;
-		font-size: clamp(1.55rem, 2.6vw, 2.15rem);
-		letter-spacing: 0;
-		line-height: 1;
-		color: var(--pine);
 	}
 
-	.home {
-		container-type: inline-size;
-	}
-
-	.last {
-		font-size: clamp(2rem, 11.2cqi, 5.7rem);
-		font-weight: 500;
-		letter-spacing: -0.045em;
-		line-height: 0.9;
-		color: var(--ink);
-	}
-
-	.lede {
-		max-width: 40rem;
-		margin: 2.15rem 0 0;
-		font-size: 1.28rem;
+	.intro {
+		max-width: 34rem;
+		margin: 1.75rem 0 0;
+		font-family: Literata, Georgia, serif;
+		font-size: clamp(1.2rem, 2.4vw, 1.4rem);
 		line-height: 1.55;
 		color: var(--ink);
 	}
 
-	.lede a {
-		font-weight: 600;
+	figure {
+		margin: 2.75rem 0 0;
 	}
 
-	.ledger {
-		list-style: none;
-		margin: 3.75rem 0 0;
-		padding: 0;
-		border-top: 1px solid var(--line);
-		counter-reset: fact;
-	}
-
-	.ledger li {
-		display: grid;
-		grid-template-columns: 3.4rem minmax(0, 1fr) auto;
-		column-gap: 1.1rem;
-		align-items: center;
-		padding: 1.45rem 0;
-		border-bottom: 1px solid var(--line);
-		counter-increment: fact;
-	}
-
-	.ledger li::before {
-		content: counter(fact, decimal-leading-zero);
-		font-family: Literata, Georgia, serif;
-		font-style: italic;
-		font-weight: 500;
-		font-size: 1.25rem;
-		color: var(--ember);
-		align-self: start;
-		padding-top: 0.15rem;
-	}
-
-	.ledger h2 {
-		margin: 0;
-		font-size: clamp(1.45rem, 2vw, 1.9rem);
-		line-height: 1.15;
-		letter-spacing: -0.03em;
-		font-weight: 500;
-	}
-
-	.ledger p {
-		margin: 0.28rem 0 0;
-		color: var(--ink-soft);
-		font-size: 1.02rem;
-		line-height: 1.45;
-	}
-
-	.ledger-link {
-		align-self: center;
-		font-weight: 600;
-		font-size: 0.98rem;
-		white-space: nowrap;
-		text-decoration: none;
-		border-bottom: 1px solid rgba(141, 52, 36, 0.45);
-		padding-bottom: 0.05rem;
-	}
-
-	.ledger-link:hover {
-		border-bottom-color: var(--pine);
-	}
-
-	@media (max-width: 720px) {
-		.lede {
-			font-size: 1.12rem;
-		}
-
-		.ledger {
-			margin-top: 2.5rem;
-		}
-
-		.ledger li {
-			grid-template-columns: 2.4rem minmax(0, 1fr);
-			row-gap: 0.55rem;
-			align-items: start;
-		}
-
-		.ledger-link {
-			grid-column: 2;
-			justify-self: start;
-		}
+	figure :global(img) {
+		display: block;
+		width: 100%;
+		height: auto;
+		border-radius: 2px;
 	}
 </style>

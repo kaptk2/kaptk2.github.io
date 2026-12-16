@@ -9,11 +9,10 @@ import { SITE_TITLE } from '../consts';
 		<a class="wordmark" href="/">{SITE_TITLE}</a>
 		<div class="nav-links">
 			<HeaderLink href="/">Home</HeaderLink>
-			<HeaderLink href="/blog">Blog</HeaderLink>
 			<HeaderLink href="/about">About</HeaderLink>
 			<a class="social" href="https://x.com/kaptk2" target="_blank" rel="noreferrer">
 				<span class="sr-only">Follow Andrew on X</span>
-				<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+				<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
 					<path d="M18.42,14.009L27.891,3h-2.244l-8.224,9.559L10.855,3H3.28l9.932,14.455L3.28,29h2.244l8.684-10.095,6.936,10.095h7.576l-10.301-14.991h0Zm-3.074,3.573l-1.006-1.439L6.333,4.69h3.447l6.462,9.243,1.006,1.439,8.4,12.015h-3.447l-6.854-9.804h0Z"></path>
 				</svg>
 			</a>
@@ -28,10 +27,9 @@ import { SITE_TITLE } from '../consts';
 		top: 0.75rem;
 		z-index: 20;
 		transform: translateY(-160%);
-		background: var(--pine);
+		background: var(--ink);
 		color: var(--paper);
 		padding: 0.55rem 0.8rem;
-		border-radius: 6px;
 		text-decoration: none;
 		font-weight: 600;
 	}
@@ -45,31 +43,29 @@ import { SITE_TITLE } from '../consts';
 		top: 0;
 		z-index: 10;
 		margin: 0;
-		background: rgba(231, 238, 240, 0.92);
-		border-top: 6px solid var(--pine);
+		background: rgba(247, 243, 236, 0.92);
 		border-bottom: 1px solid var(--line);
 		backdrop-filter: blur(12px);
 	}
 
 	nav {
 		width: var(--shell);
-		max-width: calc(100% - 3rem);
 		margin: 0 auto;
 		min-height: 4.25rem;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 0.75rem 1.25rem;
+		gap: 0.75rem 1.5rem;
 	}
 
 	.wordmark {
-		font-family: Outfit, sans-serif;
-		font-weight: 600;
-		font-size: 1.02rem;
+		font-family: Literata, Georgia, serif;
+		font-weight: 500;
+		font-size: 1.15rem;
 		letter-spacing: -0.02em;
-		color: var(--pine);
+		color: var(--ink);
 		text-decoration: none;
-		padding: 0.4rem 0;
+		padding: 0.35rem 0;
 	}
 
 	.wordmark:hover {
@@ -80,21 +76,19 @@ import { SITE_TITLE } from '../consts';
 		display: flex;
 		align-items: center;
 		gap: 0.15rem;
+		flex-shrink: 0;
 	}
 
 	.nav-links :global(a) {
-		padding: 0.45rem 0.7rem;
-		color: var(--ink);
+		padding: 0.4rem 0.55rem;
+		color: var(--ink-soft);
 		text-decoration: none;
 		font-size: 0.95rem;
 		font-weight: 500;
-		border-bottom: 2px solid transparent;
 	}
 
 	.nav-links :global(a.active) {
 		color: var(--ink);
-		border-bottom-color: var(--ember);
-		font-weight: 600;
 	}
 
 	.nav-links :global(a:hover) {
@@ -105,7 +99,7 @@ import { SITE_TITLE } from '../consts';
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		margin-left: 0.25rem;
+		margin-left: 0.15rem;
 		color: var(--ink);
 	}
 
@@ -113,16 +107,21 @@ import { SITE_TITLE } from '../consts';
 		display: block;
 	}
 
-	@media (max-width: 720px) {
+	@media (max-width: 640px) {
 		nav {
 			min-height: 0;
-			padding: 0.85rem 0 0.7rem;
-			flex-wrap: wrap;
+			padding: 0.85rem 0 0.65rem;
+			align-items: flex-start;
+			flex-direction: column;
+			gap: 0.15rem;
+		}
+
+		.wordmark {
+			font-size: 1.05rem;
 		}
 
 		.nav-links {
-			width: 100%;
-			margin-left: -0.35rem;
+			margin-left: -0.55rem;
 		}
 	}
 </style>
