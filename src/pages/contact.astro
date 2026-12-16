@@ -1,0 +1,309 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE_TITLE } from '../consts';
+
+const description = "Send me a note and I'll get back to you.";
+---
+
+<Base title={`Contact · ${SITE_TITLE}`} description={description}>
+	<main class="contact" id="content">
+		<h1>Get in touch</h1>
+		<p class="lede">Send me a note and I'll get back to you.</p>
+		<form id="contact-form" method="post" autocomplete="on">
+			<div class="field">
+				<label for="name">Name</label>
+				<input
+					id="name"
+					name="name"
+					type="text"
+					autocomplete="name"
+					autocapitalize="words"
+					required
+					maxlength="200"
+				/>
+			</div>
+			<div class="field">
+				<label for="email">Email</label>
+				<input
+					id="email"
+					name="email"
+					type="email"
+					autocomplete="email"
+					inputmode="email"
+					spellcheck="false"
+					required
+					maxlength="254"
+				/>
+			</div>
+			<div class="field">
+				<label for="message">Message</label>
+				<textarea id="message" name="message" rows="6" required maxlength="5000"></textarea>
+			</div>
+			<div class="honeypot" aria-hidden="true">
+				<label for="website">Website</label>
+				<input
+					id="website"
+					name="website"
+					type="text"
+					tabindex="-1"
+					autocomplete="off"
+					aria-hidden="true"
+					value=""
+				/>
+			</div>
+			<input type="hidden" name="contact_token" value="" />
+			<div class="turnstile">
+				<div class="cf-turnstile" data-sitekey="0x4AAAAAAGzBBe9oBUw-XJsA" data-action="contact"></div>
+			</div>
+			<p id="contact-status" class="status" role="status" aria-live="polite" aria-atomic="true"></p>
+			<button type="submit">Send</button>
+		</form>
+	</main>
+	<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+	<script>
+	const ENDPOINT = 'https://andrew-contact.andrew-8a4.workers.dev';
+	const GENERIC_ERROR = 'Something went wrong, please try again.';
+	const THANKS = "Thanks, I'll get back to you soon.";
+
+	const form = document.querySelector<HTMLFormElement>('#contact-form');
+	const status = document.querySelector<HTMLParagraphElement>('#contact-status');
+	const tokenInput = form?.querySelector<HTMLInputElement>('input[name="contact_token"]');
+	const button = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
+
+	function isRecord(data: unknown): data is Record<string, unknown> {
+		return typeof data === 'object' && data !== null;
+	}
+
+	function resetTurnstile(): void {
+		const api = (window as Window & { turnstile?: { reset: () => void } }).turnstile;
+		try {
+			api?.reset();
+		} catch {
+			// The widget may not be on the page yet.
+		}
+	}
+
+	async function refreshToken(input: HTMLInputElement): Promise<void> {
+		try {
+			const response = await fetch(`${ENDPOINT}/contact-token`, {
+				method: 'GET',
+				headers: { Accept: 'application/json' },
+				credentials: 'omit',
+				cache: 'no-store',
+			});
+			const data: unknown = await response.json();
+			if (isRecord(data) && data.ok === true && typeof data.token === 'string' && data.token.length > 0) {
+				input.value = data.token;
+			}
+		} catch {
+			// Local origins are rejected by CORS. Submit surfaces that failure.
+		}
+	}
+
+	function showStatus(el: HTMLParagraphElement, message: string, kind: 'error' | 'sending' | 'thanks'): void {
+		el.className = `status is-${kind}`;
+		el.textContent = message;
+	}
+
+	if (form && status && tokenInput && button) {
+		const sendLabel = button.textContent?.trim() || 'Send';
+
+		form.addEventListener('submit', async (event) => {
+			event.preventDefault();
+			button.disabled = true;
+			button.textContent = 'Sending…';
+			form.setAttribute('aria-busy', 'true');
+			showStatus(status, 'Sending…', 'sending');
+
+			try {
+				const response = await fetch(`${ENDPOINT}/contact`, {
+					method: 'POST',
+					body: new FormData(form),
+					headers: { Accept: 'application/json' },
+					credentials: 'omit',
+				});
+
+				let data: unknown = null;
+				try {
+					data = await response.json();
+				} catch {
+					data = null;
+				}
+
+				if (isRecord(data) && data.ok === true) {
+					showStatus(status, THANKS, 'thanks');
+					status.tabIndex = -1;
+					form.insertAdjacentElement('beforebegin', status);
+					form.remove();
+					status.focus();
+					return;
+				}
+
+				const message =
+					isRecord(data) && typeof data.error === 'string' && data.error.trim().length > 0
+						? data.error
+						: GENERIC_ERROR;
+				showStatus(status, message, 'error');
+			} catch {
+				showStatus(status, GENERIC_ERROR, 'error');
+			}
+
+			button.disabled = false;
+			button.textContent = sendLabel;
+			form.removeAttribute('aria-busy');
+			resetTurnstile();
+			void refreshToken(tokenInput);
+		});
+
+		void refreshToken(tokenInput);
+	}
+</script>
+</Base>
+
+<style>
+	h1 {
+		margin: 0 0 1rem;
+		max-width: 12ch;
+		font-size: clamp(2.4rem, 6vw, 3.6rem);
+		font-weight: 500;
+		line-height: 1.08;
+		letter-spacing: -0.03em;
+	}
+
+	.lede {
+		max-width: 36rem;
+		margin: 0 0 2rem;
+		font-family: Literata, Georgia, serif;
+		font-size: 1.25rem;
+		line-height: 1.55;
+		color: var(--ink);
+	}
+
+	.field {
+		margin: 0 0 1.2rem;
+	}
+
+	.field label {
+		display: block;
+		margin: 0 0 0.3rem;
+		font-size: 0.95rem;
+		font-weight: 500;
+		color: var(--ink);
+	}
+
+	.field input,
+	.field textarea {
+		display: block;
+		width: 100%;
+		margin: 0;
+		padding: 0.7rem 0.75rem;
+		font-family: Outfit, sans-serif;
+		font-size: 1rem;
+		line-height: 1.5;
+		color: var(--ink);
+		background: rgba(255, 252, 247, 0.72);
+		border: 1px solid rgba(28, 22, 18, 0.18);
+		border-radius: 2px;
+		appearance: none;
+	}
+
+	.field textarea {
+		min-height: 9rem;
+		resize: vertical;
+	}
+
+	.field input:focus-visible,
+	.field textarea:focus-visible {
+		outline: 2px solid var(--ember);
+		outline-offset: 2px;
+		border-color: var(--ember);
+	}
+
+	.honeypot {
+		position: absolute;
+		left: -10000px;
+		top: 0;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+	}
+
+	.turnstile {
+		margin: 0.35rem 0 1.15rem;
+		max-width: 100%;
+		min-height: 65px;
+		overflow-x: auto;
+	}
+
+	.status {
+		margin: 0;
+	}
+
+	.status:empty {
+		margin: 0;
+	}
+
+	.status.is-sending,
+	.status.is-error {
+		margin: 0 0 1rem;
+		font-size: 0.98rem;
+		line-height: 1.45;
+	}
+
+	.status.is-sending {
+		color: var(--ink-soft);
+	}
+
+	.status.is-error {
+		color: var(--accent-dark);
+	}
+
+	.status.is-thanks {
+		margin: 0;
+		max-width: 28rem;
+		font-family: Literata, Georgia, serif;
+		font-size: clamp(1.35rem, 2.5vw, 1.6rem);
+		line-height: 1.45;
+		color: var(--ink);
+	}
+
+	.status.is-thanks:focus-visible {
+		outline: 2px solid var(--ember);
+		outline-offset: 4px;
+	}
+
+	button[type='submit'] {
+		min-height: 2.85rem;
+		padding: 0.7rem 1.4rem;
+		font-family: Outfit, sans-serif;
+		font-size: 1rem;
+		font-weight: 500;
+		line-height: 1.2;
+		color: var(--paper);
+		background: var(--ink);
+		border: 1px solid var(--ink);
+		border-radius: 2px;
+		cursor: pointer;
+	}
+
+	button[type='submit']:hover {
+		background: var(--ember);
+		border-color: var(--ember);
+	}
+
+	button[type='submit']:disabled {
+		cursor: progress;
+		opacity: 0.62;
+	}
+
+	@media (max-width: 640px) {
+		.lede {
+			margin-bottom: 1.6rem;
+			font-size: 1.15rem;
+		}
+
+		button[type='submit'] {
+			width: 100%;
+		}
+	}
+</style>
