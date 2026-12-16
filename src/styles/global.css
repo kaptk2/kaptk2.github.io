@@ -31,6 +31,10 @@
 	box-sizing: border-box;
 }
 
+html {
+	scroll-padding-top: 6rem;
+}
+
 body {
 	font-family: Outfit, sans-serif;
 	margin: 0;
@@ -169,6 +173,10 @@ button:focus-visible {
 }
 
 @media (max-width: 720px) {
+	html {
+		scroll-padding-top: 9rem;
+	}
+
 	body {
 		font-size: 1rem;
 	}
